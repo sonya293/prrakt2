@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+let expenses = [];
+
+const generateId = () => Date.now() + Math.floor(Math.random() * 1000);
+
+function addExpense(title, amount, category) {
+    if (!title || !category || amount <= 0) {
+        console.log('Ошибка: неверные данные');
+        return;
+    }
+    
+    const expense = {
+        id: generateId(),
+        title: title,
+        amount: amount,
+        category: category
+    };
+    
+    expenses.push(expense);
+    console.log(` Добавлено: ${title} - ${amount}руб (${category})`);
+}
+
+function printAllExpenses() {
+    console.log('\nвсе расходы');
+    if (expenses.length === 0) {
+        console.log('Список пуст');
+        return;
+    }
+    
+    expenses.forEach(exp => {
+        console.log(`${exp.id}: ${exp.title} | ${exp.amount}руб | ${exp.category}`);
+    });
+}
+
+function getTotalAmount() {
+    const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+    console.log(`\nОбщая сумма: ${total}руб`);
+    return total;
+}
+
+function getExpensesByCategory(category) {
+    console.log(`\nКатегория: ${category}`);
+    const filtered = expenses.filter(exp => exp.category === category);
+    
+    if (filtered.length === 0) {
+        console.log('Нет расходов');
+        return [];
+    }
+    
+    let total = 0;
+    filtered.forEach(exp => {
+        console.log(`${exp.title}: ${exp.amount}руб`);
+        total += exp.amount;
+    });
+    
+    console.log(`Итого по категории: ${total}руб`);
+    return filtered;
+}
+
+function findExpenseByTitle(search) {
+    console.log(`\nПоиск: "${search}"`);
+    const found = expenses.find(exp => 
+        exp.title.toLowerCase().includes(search.toLowerCase())
+    );
+    
+    if (found) {
+        console.log('Найдено:', found);
+        found.note = 'дополнительная информация';
+        console.log('(информация добавлена)');
+    } else {
+        console.log('Ничего не найдено');
+    }
+    
+    return found;
+}
+
+const expenseTracker = {
+    expenses: expenses,
+    currentIndex: 0,
+    
+    addExpense(title, amount, category) {
+        addExpense(title, amount, category);
+        this.expenses = expenses;
+    },
+    
+    getTotalAmount() {
+        return getTotalAmount();
+    },
+    
+    getExpensesByCategory(category) {
+        return getExpensesByCategory(category);
+    },
+    
+    findExpenseByTitle(search) {
+        return findExpenseByTitle(search);
+    },
+    
+    next() {
+        if (this.expenses.length === 0) return;
+        this.currentIndex = (this.currentIndex + 1) % this.expenses.length;
+        console.log('Текущий:', this.expenses[this.currentIndex]);
+    },
+    
+    deleteById(id) {
+        const index = this.expenses.findIndex(e => e.id === id);
+        if (index !== -1) {
+            const deleted = this.expenses.splice(index, 1)[0];
+            console.log(` Удалено: ${deleted.title}`);
+        }
+    },
+    
+    categoryStats() {
+        console.log('\nстатистика');
+        const stats = {};
+        let total = 0;
+        
+        expenses.forEach(exp => {
+            if (!stats[exp.category]) stats[exp.category] = 0;
+            stats[exp.category] += exp.amount;
+            total += exp.amount;
+        });
+        
+        for (let cat in stats) {
+            console.log(`${cat}: ${stats[cat]}руб (${Math.round(stats[cat]/total*100)}%)`);
+        }
+    }
+};
+
+console.log('трекер расходов\n');
+
+expenseTracker.addExpense('Обед', 350, 'Еда');
+expenseTracker.addExpense('Такси', 500, 'Транспорт');
+expenseTracker.addExpense('Кофе', 200, 'Еда');
+expenseTracker.addExpense('Кино', 400, 'Развлечения');
+
+printAllExpenses();
+
+expenseTracker.getTotalAmount();
+
+expenseTracker.getExpensesByCategory('Еда');
+
+expenseTracker.categoryStats();
+
+expenseTracker.findExpenseByTitle('обед');
+
+expenseTracker.next();
+expenseTracker.next();
+
+if (expenses.length > 0) {
+    expenseTracker.deleteById(expenses[0].id);
+}
+
+printAllExpenses();</script>
+</body>
+</html>
